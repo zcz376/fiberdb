@@ -11,6 +11,7 @@
   root.classList.add('js');
 
   var $ = function (id) { return doc.getElementById(id); };
+  var i18n = window.FiberI18n ? window.FiberI18n.t : function (key) { return key; };
 
   function el(tag, cls, text) {
     var n = doc.createElement(tag);
@@ -133,7 +134,7 @@
       var b = el('button', 'comp-item');
       b.type = 'button';
       b.setAttribute('data-fiber', p.name);
-      b.title = '只看含' + p.name + '的记录';
+      b.title = i18n('table.filterFiber', { name: p.name });
       b.appendChild(doc.createTextNode(p.name));
       if (p.hasPct) b.appendChild(el('b', null, String(p.pct)));
       li.appendChild(b);
@@ -148,7 +149,7 @@
     var b = el('button', 'std');
     b.type = 'button';
     b.setAttribute('data-copy', t.raw);
-    b.title = '点击复制';
+    b.title = i18n('table.copyStd');
     if (t.org) {
       b.appendChild(el('span', 'std-org', t.org));
       b.appendChild(doc.createTextNode(' '));
@@ -187,13 +188,13 @@
 
   // 窄屏卡片列表用 data-label 做行内标签（与 SSR 模板保持一致）
   var CELL_LABELS = {
-    'col-id': 'ID',
-    'col-fiber': '纤维成分',
-    'col-method': '检测方法',
-    'col-std': '标准号',
-    'col-name': '标准名称',
-    'col-note': '备注',
-    'col-act': '操作'
+    'col-id': null,
+    'col-fiber': 'query.fiber',
+    'col-method': 'query.method',
+    'col-std': 'query.std',
+    'col-name': 'table.stdName',
+    'col-note': 'table.note',
+    'col-act': 'table.actions'
   };
 
   function renderRows(rows) {
@@ -206,6 +207,7 @@
       tr.tabIndex = 0;
 
       var idTd = el('td', 'col-id');
+      idTd.setAttribute('data-label', 'ID');
       idTd.appendChild(el('span', 'id', row.id));
       tr.appendChild(idTd);
       tr.appendChild(compCell(row));
@@ -215,16 +217,16 @@
       tr.appendChild(textCell('col-note', row.note));
 
       var actTd = el('td', 'col-act');
-      var open = el('button', 'row-open', '详情');
+      var open = el('button', 'row-open', i18n('table.details'));
       open.type = 'button';
       open.setAttribute('data-open', row.id);
-      open.setAttribute('aria-label', '查看 ' + row.id + ' 详情');
+      open.setAttribute('aria-label', i18n('table.viewDetails', { id: row.id }));
       actTd.appendChild(open);
       tr.appendChild(actTd);
 
       for (var c = 0; c < tr.cells.length; c++) {
-        var lab = CELL_LABELS[tr.cells[c].className];
-        if (lab) tr.cells[c].setAttribute('data-label', lab);
+        var labKey = CELL_LABELS[tr.cells[c].className];
+        if (labKey) tr.cells[c].setAttribute('data-label', i18n(labKey));
       }
 
       tbody.appendChild(tr);
@@ -233,9 +235,9 @@
 
   function renderCount(hit, total) {
     clear(countEl);
-    countEl.appendChild(doc.createTextNode('命中 '));
+    countEl.appendChild(doc.createTextNode(i18n('query.hit') + ' '));
     countEl.appendChild(el('b', null, String(hit)));
-    countEl.appendChild(doc.createTextNode(' / 共 ' + total + ' 条'));
+    countEl.appendChild(doc.createTextNode(' ' + i18n('query.ofTotal', { total: total })));
     countEl.classList.remove('tick');
     void countEl.offsetWidth; // 重新触发淡入
     countEl.classList.add('tick');
@@ -243,7 +245,7 @@
     if (navHit) navHit.textContent = String(hit);
   }
 
-  var FILTER_LABELS = { fiber: '成分', method: '方法', std: '标准号含', q: '关键词' };
+  var FILTER_LABELS = { fiber: 'filter.fiber', method: 'filter.method', std: 'filter.std', q: 'filter.q' };
 
   function renderActive() {
     clear(activeEl);
@@ -252,8 +254,8 @@
       var chip = el('button', 'chip chip-active');
       chip.type = 'button';
       chip.setAttribute('data-clear', key);
-      chip.title = '去掉这个条件';
-      chip.appendChild(doc.createTextNode(FILTER_LABELS[key] + '：' + state[key]));
+      chip.title = i18n('filter.remove');
+      chip.appendChild(doc.createTextNode(i18n(FILTER_LABELS[key]) + (window.FiberI18n.getLanguage() === 'zh' ? '：' : ': ') + state[key]));
       chip.appendChild(el('span', 'chip-x', '×'));
       activeEl.appendChild(chip);
     });
@@ -261,7 +263,7 @@
 
   function renderFacets(families) {
     clear(facetsEl);
-    facetsEl.appendChild(el('span', 'facets-label', '标准族'));
+    facetsEl.appendChild(el('span', 'facets-label', i18n('query.facets')));
     (families || []).forEach(function (f) {
       var a = el('a', 'chip facet');
       a.href = '/query?std=' + encodeURIComponent(f.name);
@@ -283,12 +285,13 @@
   }
 
   function syncOptions(sel, opts, value) {
-    var sig = JSON.stringify(opts);
+    var sig = window.FiberI18n.getLanguage() + ':' + JSON.stringify(opts);
     if (sel.getAttribute('data-sig') !== sig) {
       clear(sel);
-      sel.appendChild(new Option('全部', ''));
+      sel.appendChild(new Option(i18n('query.all'), ''));
       (opts || []).forEach(function (o) {
-        sel.appendChild(new Option(o.name + '（' + o.count + '）', o.name));
+        var count = window.FiberI18n.getLanguage() === 'zh' ? o.name + '（' + o.count + '）' : o.name + ' (' + o.count + ')';
+        sel.appendChild(new Option(count, o.name));
       });
       sel.setAttribute('data-sig', sig);
     }
@@ -312,13 +315,13 @@
 
   function updateScope() {
     var parts = [];
-    if (state.fiber) parts.push('成分=' + state.fiber);
-    if (state.method) parts.push('方法=' + state.method);
-    if (state.std) parts.push('标准号含=' + state.std);
-    if (state.q) parts.push('关键词=' + state.q);
+    if (state.fiber) parts.push(i18n('filter.scopeFiber', { value: state.fiber }));
+    if (state.method) parts.push(i18n('filter.scopeMethod', { value: state.method }));
+    if (state.std) parts.push(i18n('filter.scopeStd', { value: state.std }));
+    if (state.q) parts.push(i18n('filter.scopeQ', { value: state.q }));
     clear(aiScope);
-    aiScope.appendChild(doc.createTextNode('依据全部 ' + state.total + ' 条记录'));
-    aiScope.appendChild(doc.createTextNode(parts.length ? ' + 当前筛选（' + parts.join('，') + '）' : ''));
+    aiScope.appendChild(doc.createTextNode(i18n('scope.all', { total: state.total })));
+    aiScope.appendChild(doc.createTextNode(parts.length ? i18n('scope.filtered', { filters: parts.join(window.FiberI18n.getLanguage() === 'zh' ? '，' : ', ') }) : ''));
   }
 
   function renderAll(data) {
@@ -339,9 +342,9 @@
     if (!data.rows || !data.rows.length) {
       var conds = [];
       ['fiber', 'method', 'std', 'q'].forEach(function (k) {
-        if (state[k]) conds.push(FILTER_LABELS[k] + '：' + state[k]);
+        if (state[k]) conds.push(i18n(FILTER_LABELS[k]) + (window.FiberI18n.getLanguage() === 'zh' ? '：' : ': ') + state[k]);
       });
-      emptySub.textContent = conds.length ? '当前条件（' + conds.join('，') + '）没有交集。' : '表里没有数据。';
+      emptySub.textContent = conds.length ? i18n('query.emptyConditions', { conditions: conds.join(window.FiberI18n.getLanguage() === 'zh' ? '，' : ', ') }) : i18n('query.emptyNone');
     }
     setStatus('');
   }
@@ -389,7 +392,7 @@
         if (e.name === 'AbortError' || my !== seq) return;
         inflight = null;
         progressEl.classList.remove('on');
-        setStatus('刷新失败，点此重试', true);
+        setStatus(i18n('status.retry'), true);
       });
   }
 
@@ -470,7 +473,7 @@
   function focusRow(id) {
     var tr = tbody.querySelector('tr[data-id="' + id + '"]');
     if (!tr) {
-      toast('当前结果里没有 ' + id + '，先放宽筛选条件');
+      toast(i18n('toast.rowMissing', { id: id }));
       return;
     }
     tr.scrollIntoView({ block: 'center', behavior: 'smooth' });
@@ -484,7 +487,7 @@
   tbody.addEventListener('click', function (e) {
     var t = e.target;
     var copyBtn = t.closest ? t.closest('[data-copy]') : null;
-    if (copyBtn) { copy(copyBtn.getAttribute('data-copy'), '已复制 ' + copyBtn.getAttribute('data-copy')); return; }
+    if (copyBtn) { var copied = copyBtn.getAttribute('data-copy'); copy(copied, i18n('toast.copied', { value: copied })); return; }
 
     var fiberBtn = t.closest ? t.closest('[data-fiber]') : null;
     if (fiberBtn) {
@@ -516,6 +519,7 @@
   var drawerTitle = $('drawer-title');
   var drawerClose = $('drawer-close');
   var lastFocus = null;
+  var openDrawerId = null;
 
   function drawerSection(title, node) {
     var sec = el('section', 'd-sec');
@@ -528,7 +532,8 @@
     var row = rowsById[id];
     if (!row) return;
     lastFocus = trigger || doc.activeElement;
-    drawerTitle.textContent = id + ' 记录详情';
+    openDrawerId = id;
+    drawerTitle.textContent = i18n('drawer.recordTitle', { id: id });
     clear(drawerBody);
 
     var comp = el('div', 'comp');
@@ -552,10 +557,10 @@
       list.appendChild(li);
     });
     comp.appendChild(list);
-    drawerBody.appendChild(drawerSection('纤维成分', comp));
+    drawerBody.appendChild(drawerSection(i18n('drawer.fiber'), comp));
 
-    drawerBody.appendChild(drawerSection('检测方法', el('p', 'd-text', row.method || '—')));
-    drawerBody.appendChild(drawerSection('标准名称', el('p', 'd-text d-name', row.stdName || '—')));
+    drawerBody.appendChild(drawerSection(i18n('drawer.method'), el('p', 'd-text', row.method || '—')));
+    drawerBody.appendChild(drawerSection(i18n('drawer.stdName'), el('p', 'd-text d-name', row.stdName || '—')));
 
     var stds = el('ul', 'stds');
     (row.stds || []).forEach(function (t) {
@@ -563,15 +568,15 @@
       li.appendChild(stdButton(t));
       stds.appendChild(li);
     });
-    drawerBody.appendChild(drawerSection('标准号（点击复制）', stds));
+    drawerBody.appendChild(drawerSection(i18n('drawer.std'), stds));
 
-    drawerBody.appendChild(drawerSection('备注', el('p', 'd-text', row.note || '—')));
+    drawerBody.appendChild(drawerSection(i18n('drawer.note'), el('p', 'd-text', row.note || '—')));
 
     var actions = el('div', 'd-actions');
-    var copyRow = el('button', 'btn btn-ghost', '复制整条记录');
+    var copyRow = el('button', 'btn btn-ghost', i18n('drawer.copyRow'));
     copyRow.type = 'button';
     copyRow.addEventListener('click', function () {
-      copy([row.id, row.fiber, row.method, row.std, row.stdName, row.note].join('\t'), '已复制 ' + row.id + ' 整条记录');
+      copy([row.id, row.fiber, row.method, row.std, row.stdName, row.note].join('\t'), i18n('drawer.copiedRow', { id: row.id }));
     });
     actions.appendChild(copyRow);
     drawerBody.appendChild(actions);
@@ -593,6 +598,7 @@
     drawerBackdrop.hidden = true;
     if (lastFocus && lastFocus.focus) lastFocus.focus();
     lastFocus = null;
+    openDrawerId = null;
   }
 
   drawerClose.addEventListener('click', closeDrawer);
@@ -600,7 +606,7 @@
   drawer.addEventListener('click', function (e) {
     var t = e.target;
     var copyBtn = t.closest ? t.closest('[data-copy]') : null;
-    if (copyBtn) { copy(copyBtn.getAttribute('data-copy'), '已复制 ' + copyBtn.getAttribute('data-copy')); return; }
+    if (copyBtn) { var copied = copyBtn.getAttribute('data-copy'); copy(copied, i18n('toast.copied', { value: copied })); return; }
     var fiberBtn = t.closest ? t.closest('[data-fiber]') : null;
     if (fiberBtn) {
       var name = fiberBtn.getAttribute('data-fiber');
@@ -634,7 +640,7 @@
   }
 
   function copy(text, msg) {
-    var done = function () { toast(msg || '已复制'); };
+    var done = function () { toast(msg || i18n('toast.copyDone')); };
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(text).then(done, function () { fallbackCopy(text, done); });
     } else {
@@ -650,7 +656,7 @@
     ta.style.opacity = '0';
     doc.body.appendChild(ta);
     ta.select();
-    try { doc.execCommand('copy'); done(); } catch (e) { toast('复制失败，请手动选择'); }
+    try { doc.execCommand('copy'); done(); } catch (e) { toast(i18n('toast.copyFailed')); }
     doc.body.removeChild(ta);
   }
 
@@ -746,13 +752,13 @@
         var b = el('button', 'chip ref', tok);
         b.type = 'button';
         b.setAttribute('data-ref-id', tok);
-        b.title = '定位到 ' + tok;
+        b.title = i18n('ai.locate', { id: tok });
         parent.appendChild(b);
       } else {
         var s = el('button', 'chip ref', tok);
         s.type = 'button';
         s.setAttribute('data-ref-std', tok);
-        s.title = '按这个标准号筛选';
+        s.title = i18n('ai.filterStd');
         parent.appendChild(s);
       }
       last = m.index + tok.length;
@@ -803,11 +809,11 @@
 
     if (msg.role === 'ai' && msg.text) {
       var acts = el('div', 'msg-actions');
-      var cp = el('button', 'btn btn-quiet', '复制');
+      var cp = el('button', 'btn btn-quiet', i18n('ai.copy'));
       cp.type = 'button';
-      cp.addEventListener('click', function () { copy(msg.text, '已复制回答'); });
+      cp.addEventListener('click', function () { copy(msg.text, i18n('ai.copiedAnswer')); });
       acts.appendChild(cp);
-      var rt = el('button', 'btn btn-quiet', '重试');
+      var rt = el('button', 'btn btn-quiet', i18n('ai.retry'));
       rt.type = 'button';
       rt.disabled = busy;
       rt.addEventListener('click', function () { retry(index); });
@@ -822,7 +828,7 @@
     if (!chat.messages.length) {
       var greet = el('div', 'msg bot');
       var gb = el('div', 'bubble');
-      gb.textContent = '只依据这张对照表回答，表里没有的信息我会直接说没有。可以问成分怎么定量、某条标准适用什么成分。';
+      gb.textContent = i18n('ai.greeting');
       greet.appendChild(gb);
       aiLog.appendChild(greet);
     } else {
@@ -834,7 +840,7 @@
 
   function setBusy(v) {
     busy = v;
-    aiSend.textContent = v ? '停止' : '发送';
+    aiSend.textContent = v ? i18n('ai.stop') : i18n('ai.send');
     aiSend.classList.toggle('btn-stop', v);
     aiClear.disabled = v;
     var rts = aiLog.querySelectorAll('.msg-actions button');
@@ -853,7 +859,7 @@
     var el2 = aiLog.querySelector('.msg.bot:last-child .elapsed');
     if (!el2) return;
     var s = Math.floor((Date.now() - startedAt) / 1000);
-    el2.textContent = s >= 20 ? '已生成 ' + s + ' 秒，模型较慢，可点「停止」' : '生成中 ' + s + ' 秒';
+    el2.textContent = s >= 20 ? i18n('ai.slow', { seconds: s }) : i18n('ai.generating', { seconds: s });
   }
 
   function currentFilter() {
@@ -871,7 +877,7 @@
     setBusy(true);
 
     var bubble = aiLog.lastChild.querySelector('.bubble');
-    var elapsed = el('span', 'elapsed', '生成中 0 秒');
+    var elapsed = el('span', 'elapsed', i18n('ai.generating', { seconds: 0 }));
     aiLog.lastChild.appendChild(elapsed);
 
     controller = new AbortController();
@@ -925,12 +931,13 @@
       }
       return pump();
     }).then(function () {
-      finish(answer ? null : '（模型没有返回内容）');
+      finish(answer ? null : i18n('ai.noContent'));
     }).catch(function (e) {
       if (e.name === 'AbortError') {
-        finish(answer ? '（已停止）' : null, answer ? answer + '\n\n（已停止）' : '（已停止）');
+        var stopped = i18n('ai.stopped');
+        finish(answer ? stopped : null, answer ? answer + '\n\n' + stopped : stopped);
       } else {
-        finish('出错了：' + e.message);
+        finish(i18n('ai.error', { message: e.message }));
       }
     });
 
@@ -1016,7 +1023,7 @@
       var raw = stdBtn.getAttribute('data-ref-std');
       var series = raw.replace(/^[A-Za-z/]+\s*/, '').split(/[.\-]/)[0];
       applyFilter({ std: series || raw });
-      toast('已按 ' + (series || raw) + ' 筛选');
+      toast(i18n('toast.filtered', { value: series || raw }));
     }
   });
 
@@ -1119,4 +1126,12 @@
     }
   }
   applyEntryHash(entryHash);
+
+  window.addEventListener('fiberdb:language', function () {
+    refresh();
+    if (!busy) renderChat();
+    setBusy(busy);
+    if (openDrawerId && !drawer.hidden) openDrawer(openDrawerId);
+    setTimeout(syncToolbarHeight, 0);
+  });
 })();

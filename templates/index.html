@@ -7,8 +7,8 @@
 <title>对照表 · 纤维成分与检测标准</title>
 <link rel="stylesheet" href="/static/style.css">
 </head>
-<body>
-<a class="skip" href="#tbl">跳到表格</a>
+<body data-page="query">
+<a class="skip" href="#tbl" data-i18n="query.skip">跳到表格</a>
 
 <div class="shell" id="shell">
 
@@ -18,44 +18,44 @@
 
     <header class="masthead">
       <div class="masthead-text">
-        <h1>纤维成分与检测标准</h1>
-        <p class="masthead-sub">成分 · 检测方法 · 标准号 对照表</p>
+        <h1 data-i18n="home.title">纤维成分与检测标准</h1>
+        <p class="masthead-sub" data-i18n="query.subtitle">成分 · 检测方法 · 标准号 对照表</p>
       </div>
-      <p class="count" id="count" aria-live="polite">命中 <b>{{.Hit}}</b> / 共 {{.Total}} 条</p>
+      <p class="count" id="count" aria-live="polite"><span data-i18n="query.hit">命中</span> <b>{{.Hit}}</b><span data-i18n="query.ofTotal" data-i18n-total="{{.Total}}"> / 共 {{.Total}} 条</span></p>
     </header>
 
     <form class="toolbar" id="filters" method="get" action="/query" role="search">
       <label class="ctl">
-        <span class="ctl-label">纤维成分</span>
+        <span class="ctl-label" data-i18n="query.fiber">纤维成分</span>
         <select name="fiber" id="f-fiber">
-          <option value="">全部</option>
+          <option value="" data-i18n="query.all">全部</option>
           {{range .FiberOpts}}<option value="{{.Name}}"{{if eq .Name $.Q.Fiber}} selected{{end}}>{{.Name}}（{{.Count}}）</option>{{end}}
         </select>
       </label>
       <label class="ctl">
-        <span class="ctl-label">检测方法</span>
+        <span class="ctl-label" data-i18n="query.method">检测方法</span>
         <select name="method" id="f-method">
-          <option value="">全部</option>
+          <option value="" data-i18n="query.all">全部</option>
           {{range .MethodOpts}}<option value="{{.Name}}"{{if eq .Name $.Q.Method}} selected{{end}}>{{.Name}}（{{.Count}}）</option>{{end}}
         </select>
       </label>
       <label class="ctl">
-        <span class="ctl-label">标准号</span>
-        <input type="search" name="std" id="f-std" value="{{.Q.Std}}" placeholder="如 2910" autocomplete="off" spellcheck="false">
+        <span class="ctl-label" data-i18n="query.std">标准号</span>
+        <input type="search" name="std" id="f-std" value="{{.Q.Std}}" data-i18n-placeholder="query.stdPlaceholder" placeholder="如 2910" autocomplete="off" spellcheck="false">
       </label>
       <label class="ctl ctl-grow">
-        <span class="ctl-label">关键词 <kbd>/</kbd></span>
-        <input type="search" name="q" id="f-q" value="{{.Q.Q}}" placeholder="成分、方法、标准名、备注" autocomplete="off" spellcheck="false">
+        <span class="ctl-label"><span data-i18n="query.keyword">关键词</span> <kbd>/</kbd></span>
+        <input type="search" name="q" id="f-q" value="{{.Q.Q}}" data-i18n-placeholder="query.qPlaceholder" placeholder="成分、方法、标准名、备注" autocomplete="off" spellcheck="false">
       </label>
       <div class="toolbar-actions">
-        <button type="submit" class="btn btn-primary no-js-only" id="btn-apply">筛选</button>
-        <a class="btn btn-ghost" href="/query" id="btn-reset">清除全部</a>
+        <button type="submit" class="btn btn-primary no-js-only" id="btn-apply" data-i18n="query.apply">筛选</button>
+        <a class="btn btn-ghost" href="/query" id="btn-reset" data-i18n="query.reset">清除全部</a>
       </div>
       <div class="progress js-only" id="progress" aria-hidden="true"></div>
     </form>
 
-    <nav class="facets" id="facets" aria-label="标准族快捷筛选">
-      <span class="facets-label">标准族</span>
+    <nav class="facets" id="facets" data-i18n-aria="query.facetsAria" aria-label="标准族快捷筛选">
+      <span class="facets-label" data-i18n="query.facets">标准族</span>
       {{range .StdFamilies}}<a class="chip facet" href="/query?std={{.Name}}" data-std="{{.Name}}">{{.Name}}<span class="chip-n">{{.Count}}</span></a>{{end}}
     </nav>
 
@@ -70,7 +70,7 @@
     </div>
 
     <noscript>
-      <p class="noscript">未启用 JavaScript：修改条件后点「筛选」提交，页面会整页刷新；排序与详情抽屉不可用。</p>
+      <p class="noscript" data-i18n="query.noscript">未启用 JavaScript：修改条件后点「筛选」提交，页面会整页刷新；排序与详情抽屉不可用。</p>
     </noscript>
 
     <section class="results" id="results">
@@ -79,37 +79,37 @@
           <thead>
             <tr>
               <th class="col-id" data-key="id" aria-sort="{{if eq .Sort "id"}}{{if eq .Dir "desc"}}descending{{else}}ascending{{end}}{{else}}none{{end}}">ID</th>
-              <th class="col-fiber" data-key="fiber" aria-sort="{{if eq .Sort "fiber"}}{{if eq .Dir "desc"}}descending{{else}}ascending{{end}}{{else}}none{{end}}">纤维成分</th>
-              <th class="col-method" data-key="method" aria-sort="{{if eq .Sort "method"}}{{if eq .Dir "desc"}}descending{{else}}ascending{{end}}{{else}}none{{end}}">检测方法</th>
-              <th class="col-std" data-key="std" aria-sort="{{if eq .Sort "std"}}{{if eq .Dir "desc"}}descending{{else}}ascending{{end}}{{else}}none{{end}}">标准号</th>
-              <th class="col-name" data-key="stdname" aria-sort="{{if eq .Sort "stdname"}}{{if eq .Dir "desc"}}descending{{else}}ascending{{end}}{{else}}none{{end}}">标准名称</th>
-              <th class="col-note" data-key="note" aria-sort="{{if eq .Sort "note"}}{{if eq .Dir "desc"}}descending{{else}}ascending{{end}}{{else}}none{{end}}">备注</th>
-              <th class="col-act"><span class="sr-only">操作</span></th>
+              <th class="col-fiber" data-key="fiber" aria-sort="{{if eq .Sort "fiber"}}{{if eq .Dir "desc"}}descending{{else}}ascending{{end}}{{else}}none{{end}}" data-i18n="query.fiber">纤维成分</th>
+              <th class="col-method" data-key="method" aria-sort="{{if eq .Sort "method"}}{{if eq .Dir "desc"}}descending{{else}}ascending{{end}}{{else}}none{{end}}" data-i18n="query.method">检测方法</th>
+              <th class="col-std" data-key="std" aria-sort="{{if eq .Sort "std"}}{{if eq .Dir "desc"}}descending{{else}}ascending{{end}}{{else}}none{{end}}" data-i18n="query.std">标准号</th>
+              <th class="col-name" data-key="stdname" aria-sort="{{if eq .Sort "stdname"}}{{if eq .Dir "desc"}}descending{{else}}ascending{{end}}{{else}}none{{end}}" data-i18n="table.stdName">标准名称</th>
+              <th class="col-note" data-key="note" aria-sort="{{if eq .Sort "note"}}{{if eq .Dir "desc"}}descending{{else}}ascending{{end}}{{else}}none{{end}}" data-i18n="table.note">备注</th>
+              <th class="col-act"><span class="sr-only" data-i18n="table.actions">操作</span></th>
             </tr>
           </thead>
           <tbody id="tbody">
             {{range .Rows}}
             <tr data-id="{{.ID}}" tabindex="0">
               <td class="col-id" data-label="ID"><span class="id">{{.ID}}</span></td>
-              <td class="col-fiber" data-label="纤维成分">
+              <td class="col-fiber" data-label="纤维成分" data-i18n-label="query.fiber">
                 <div class="comp">
                   <div class="comp-bar" aria-hidden="true">{{range .FiberParts}}<i style="flex:{{if .HasPct}}{{.Pct}}{{else}}1{{end}}"></i>{{end}}</div>
                   <ul class="comp-list">
-                    {{range .FiberParts}}<li><button type="button" class="comp-item" data-fiber="{{.Name}}" title="只看含{{.Name}}的记录">{{.Name}}{{if .HasPct}}<b>{{.Pct}}</b>{{end}}</button></li>{{end}}
+                    {{range .FiberParts}}<li><button type="button" class="comp-item" data-fiber="{{.Name}}" data-i18n-title="table.filterFiber" data-i18n-name="{{.Name}}" title="只看含{{.Name}}的记录">{{.Name}}{{if .HasPct}}<b>{{.Pct}}</b>{{end}}</button></li>{{end}}
                   </ul>
                 </div>
               </td>
-              <td class="col-method" data-label="检测方法">{{.Method}}</td>
-              <td class="col-std" data-label="标准号">
+              <td class="col-method" data-label="检测方法" data-i18n-label="query.method">{{.Method}}</td>
+              <td class="col-std" data-label="标准号" data-i18n-label="query.std">
                 <ul class="stds">
                   {{range .Stds}}
-                  <li><button type="button" class="std" data-copy="{{.Raw}}" title="点击复制">{{if .Org}}<span class="std-org">{{.Org}}</span> <span class="std-series">{{.Series}}</span>{{if .Part}}.<span class="std-part">{{.Part}}</span>{{end}}{{if .Year}}-<span class="std-year">{{.Year}}</span>{{end}}{{else}}{{.Raw}}{{end}}</button></li>
+                  <li><button type="button" class="std" data-copy="{{.Raw}}" data-i18n-title="table.copyStd" title="点击复制">{{if .Org}}<span class="std-org">{{.Org}}</span> <span class="std-series">{{.Series}}</span>{{if .Part}}.<span class="std-part">{{.Part}}</span>{{end}}{{if .Year}}-<span class="std-year">{{.Year}}</span>{{end}}{{else}}{{.Raw}}{{end}}</button></li>
                   {{end}}
                 </ul>
               </td>
-              <td class="col-name" data-label="标准名称">{{.StdName}}</td>
-              <td class="col-note" data-label="备注">{{.Note}}</td>
-              <td class="col-act" data-label="操作"><button type="button" class="row-open" data-open="{{.ID}}" aria-label="查看 {{.ID}} 详情">详情</button></td>
+              <td class="col-name" data-label="标准名称" data-i18n-label="table.stdName">{{.StdName}}</td>
+              <td class="col-note" data-label="备注" data-i18n-label="table.note">{{.Note}}</td>
+              <td class="col-act" data-label="操作" data-i18n-label="table.actions"><button type="button" class="row-open" data-open="{{.ID}}" data-i18n="table.details" data-i18n-aria="table.viewDetails" data-i18n-id="{{.ID}}" aria-label="查看 {{.ID}} 详情">详情</button></td>
             </tr>
             {{end}}
           </tbody>
@@ -117,55 +117,56 @@
       </div>
 
       <div class="empty" id="empty" {{if .Rows}}hidden{{end}}>
-        <p class="empty-title">没有匹配的记录</p>
-        <p class="empty-sub" id="empty-sub">当前条件没有交集。</p>
-        <a class="btn btn-ghost" href="/query" id="empty-reset">清除全部条件</a>
+        <p class="empty-title" data-i18n="query.emptyTitle">没有匹配的记录</p>
+        <p class="empty-sub" id="empty-sub" data-i18n="query.emptyDefault">当前条件没有交集。</p>
+        <a class="btn btn-ghost" href="/query" id="empty-reset" data-i18n="query.resetConditions">清除全部条件</a>
       </div>
     </section>
   </main>
 
-  <aside class="ai" id="ai" aria-label="AI 问答">
+  <aside class="ai" id="ai" data-i18n-aria="ai.title" aria-label="AI 问答">
     <header class="ai-head">
       <div class="ai-head-text">
-        <h2>AI 问答</h2>
+        <h2 data-i18n="ai.title">AI 问答</h2>
         <p class="ai-scope" id="ai-scope">依据全部 {{.Total}} 条记录</p>
       </div>
       <div class="ai-head-actions">
-        <button type="button" class="btn btn-quiet" id="ai-clear" title="清空对话">清空</button>
-        <button type="button" class="btn btn-quiet" id="ai-collapse" aria-expanded="true" title="收起面板">收起</button>
+        <button type="button" class="btn btn-quiet" id="ai-clear" data-i18n="ai.clear" data-i18n-title="ai.clearTitle" title="清空对话">清空</button>
+        <button type="button" class="btn btn-quiet" id="ai-collapse" data-i18n="ai.collapse" data-i18n-title="ai.collapseTitle" aria-expanded="true" title="收起面板">收起</button>
       </div>
     </header>
 
     <div class="ai-log" id="ai-log" role="log" aria-live="polite"></div>
 
     <div class="ai-suggest" id="ai-suggest">
-      <p class="ai-suggest-label">试试这些</p>
-      <button type="button" class="chip suggest" data-q="涤纶和棉的混纺用什么方法测？依据哪条标准？">涤棉混纺怎么测</button>
-      <button type="button" class="chip suggest" data-q="哪些记录属于 GB/T 2910 系列？分别用什么方法？">GB/T 2910 系列有哪些</button>
-      <button type="button" class="chip suggest" data-q="丝毛混纺的 d 值是多少？有什么注意事项？">丝毛混纺的 d 值</button>
+      <p class="ai-suggest-label" data-i18n="ai.suggestLabel">试试这些</p>
+      <button type="button" class="chip suggest" data-q="涤纶和棉的混纺用什么方法测？依据哪条标准？" data-i18n="ai.suggest1" data-i18n-q="ai.suggest1Question">涤棉混纺怎么测</button>
+      <button type="button" class="chip suggest" data-q="哪些记录属于 GB/T 2910 系列？分别用什么方法？" data-i18n="ai.suggest2" data-i18n-q="ai.suggest2Question">GB/T 2910 系列有哪些</button>
+      <button type="button" class="chip suggest" data-q="丝毛混纺的 d 值是多少？有什么注意事项？" data-i18n="ai.suggest3" data-i18n-q="ai.suggest3Question">丝毛混纺的 d 值</button>
     </div>
 
     <form class="ai-composer" id="ai-form">
-      <textarea id="ai-input" rows="1" placeholder="就对照表提问…（Enter 发送）" title="Enter 发送，Shift+Enter 换行"></textarea>
-      <button type="submit" class="btn btn-primary" id="ai-send">发送</button>
+      <textarea id="ai-input" rows="1" data-i18n-placeholder="ai.placeholder" data-i18n-title="ai.inputTitle" placeholder="就对照表提问…（Enter 发送）" title="Enter 发送，Shift+Enter 换行"></textarea>
+      <button type="submit" class="btn btn-primary" id="ai-send" data-i18n="ai.send">发送</button>
     </form>
-    <p class="ai-note" id="ai-note">{{if .AIReady}}回答由模型生成，请以标准原文为准。{{else}}未配置模型：设置 AI_BASE_URL / AI_API_KEY / AI_MODEL 后重启服务。{{end}}</p>
+    <p class="ai-note" id="ai-note" {{if .AIReady}}data-i18n="ai.noteReady"{{else}}data-i18n="ai.noteMissing"{{end}}>{{if .AIReady}}回答由模型生成，请以标准原文为准。{{else}}未配置模型：设置 AI_BASE_URL / AI_API_KEY / AI_MODEL 后重启服务。{{end}}</p>
   </aside>
 
-  <button type="button" class="ai-rail" id="ai-rail" aria-expanded="false" title="展开 AI 问答">AI 问答</button>
+  <button type="button" class="ai-rail" id="ai-rail" aria-expanded="false" data-i18n="ai.title" data-i18n-title="ai.expandTitle" title="展开 AI 问答">AI 问答</button>
 </div>
 
 <div class="drawer-backdrop" id="drawer-backdrop" hidden></div>
 <aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-title" hidden>
   <header class="drawer-head">
-    <h2 id="drawer-title">记录详情</h2>
-    <button type="button" class="btn btn-quiet" id="drawer-close">关闭 <kbd>Esc</kbd></button>
+    <h2 id="drawer-title" data-i18n="drawer.title">记录详情</h2>
+    <button type="button" class="btn btn-quiet" id="drawer-close"><span data-i18n="drawer.close">关闭</span> <kbd>Esc</kbd></button>
   </header>
   <div class="drawer-body" id="drawer-body"></div>
 </aside>
 
 <div class="toasts" id="toasts" aria-live="polite"></div>
 
+<script src="/static/i18n.js" defer></script>
 <script src="/static/app.js" defer></script>
 </body>
 </html>

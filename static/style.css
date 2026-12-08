@@ -203,6 +203,23 @@ html:not(.js) .std {
   text-overflow: ellipsis;
 }
 
+.lang-toggle {
+  flex: none;
+  margin-left: auto;
+  min-width: 38px;
+  height: 28px;
+  padding: 0 7px;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--paper);
+  color: var(--dye);
+  font: 600 11px/1 var(--font-mono);
+  cursor: pointer;
+  transition: background var(--dur), border-color var(--dur), color var(--dur);
+}
+.lang-toggle:hover { background: var(--dye-wash); border-color: var(--dye-line); }
+.lang-toggle:focus-visible { outline: 2px solid var(--dye); outline-offset: 2px; }
+
 .sidebar-nav {
   flex: 1;
   min-height: 0;

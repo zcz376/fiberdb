@@ -7,8 +7,8 @@
 <title>主界面 · 纤维成分与检测标准</title>
 <link rel="stylesheet" href="/static/style.css">
 </head>
-<body>
-<a class="skip" href="#home-main">跳到主内容</a>
+<body data-page="home">
+<a class="skip" href="#home-main" data-i18n="home.skip">跳到主内容</a>
 
 <div class="shell home-shell" id="shell">
 
@@ -16,51 +16,51 @@
 
   <main class="main home-main" id="home-main">
     <header class="home-hero">
-      <p class="home-eyebrow">FIBERDB · 本地数据工作台</p>
-      <h1>纤维成分与检测标准</h1>
-      <p class="home-lead">一张表对照纤维成分、检测方法与标准号；支持条件筛选、按标准族浏览，并可就当前数据向 AI 提问。数据全部来自本地 CSV，不依赖外部服务。</p>
+      <p class="home-eyebrow" data-i18n="home.eyebrow">FIBERDB · 本地数据工作台</p>
+      <h1 data-i18n="home.title">纤维成分与检测标准</h1>
+      <p class="home-lead" data-i18n="home.lead">一张表对照纤维成分、检测方法与标准号；支持条件筛选、按标准族浏览，并可就当前数据向 AI 提问。数据全部来自本地 CSV，不依赖外部服务。</p>
       <div class="home-cta">
-        <a class="btn btn-primary btn-lg" href="/query">打开对照表 →</a>
-        <a class="btn btn-ghost btn-lg" href="/query#ai">问问 AI</a>
+        <a class="btn btn-primary btn-lg" href="/query" data-i18n="home.openTable">打开对照表 →</a>
+        <a class="btn btn-ghost btn-lg" href="/query#ai" data-i18n="home.askAi">问问 AI</a>
       </div>
     </header>
 
-    <section class="home-stats" aria-label="数据概览">
-      <div class="stat-card"><p class="stat-label">记录总数</p><p class="stat-value">{{.Total}}</p><p class="stat-sub">条示例数据</p></div>
-      <div class="stat-card"><p class="stat-label">纤维成分</p><p class="stat-value">{{.FiberCount}}</p><p class="stat-sub">种原子成分</p></div>
-      <div class="stat-card"><p class="stat-label">检测方法</p><p class="stat-value">{{.MethodCount}}</p><p class="stat-sub">类方法原文</p></div>
-      <div class="stat-card"><p class="stat-label">标准族</p><p class="stat-value">{{.StdFamilyCount}}</p><p class="stat-sub">个标准系列</p></div>
+    <section class="home-stats" data-i18n-aria="home.overviewAria" aria-label="数据概览">
+      <div class="stat-card"><p class="stat-label" data-i18n="home.totalRecords">记录总数</p><p class="stat-value">{{.Total}}</p><p class="stat-sub" data-i18n="home.sampleRecords">条示例数据</p></div>
+      <div class="stat-card"><p class="stat-label" data-i18n="home.fibers">纤维成分</p><p class="stat-value">{{.FiberCount}}</p><p class="stat-sub" data-i18n="home.fiberTypes">种原子成分</p></div>
+      <div class="stat-card"><p class="stat-label" data-i18n="home.methods">检测方法</p><p class="stat-value">{{.MethodCount}}</p><p class="stat-sub" data-i18n="home.methodTypes">类方法原文</p></div>
+      <div class="stat-card"><p class="stat-label" data-i18n="home.stdFamilies">标准族</p><p class="stat-value">{{.StdFamilyCount}}</p><p class="stat-sub" data-i18n="home.stdSeries">个标准系列</p></div>
     </section>
 
     <section class="home-grid">
       <article class="home-card">
-        <h2>从这里开始</h2>
+        <h2 data-i18n="home.start">从这里开始</h2>
         <ul class="home-links">
-          <li><a href="/query"><span>① 浏览完整对照表</span><span>筛选 · 排序 · 详情</span></a></li>
-          <li><a href="/query#filters"><span>② 按条件筛选</span><span>成分 / 方法 / 标准号 / 关键词</span></a></li>
-          <li><a href="/query#ai"><span>③ AI 问答</span><span>基于当前数据提问</span></a></li>
+          <li><a href="/query"><span data-i18n="home.start1">① 浏览完整对照表</span><span data-i18n="home.start1Sub">筛选 · 排序 · 详情</span></a></li>
+          <li><a href="/query#filters"><span data-i18n="home.start2">② 按条件筛选</span><span data-i18n="home.start2Sub">成分 / 方法 / 标准号 / 关键词</span></a></li>
+          <li><a href="/query#ai"><span data-i18n="home.start3">③ AI 问答</span><span data-i18n="home.start3Sub">基于当前数据提问</span></a></li>
         </ul>
-        <p class="home-card-note">左侧导航可随时返回主界面或切换功能。</p>
+        <p class="home-card-note" data-i18n="home.navNote">左侧导航可随时返回主界面或切换功能。</p>
       </article>
 
       <article class="home-card">
-        <h2>按标准族浏览</h2>
+        <h2 data-i18n="home.browseStd">按标准族浏览</h2>
         <div class="home-families">
-          {{range .StdFamilies}}<a class="home-family" href="/query?std={{.Name}}"><b>{{.Name}}</b><span>{{.Count}} 条记录</span></a>{{end}}
+          {{range .StdFamilies}}<a class="home-family" href="/query?std={{.Name}}"><b>{{.Name}}</b><span data-i18n="home.records" data-i18n-count="{{.Count}}">{{.Count}} 条记录</span></a>{{end}}
         </div>
-        <p class="home-card-note">点击直接进入带筛选条件的对照表。</p>
+        <p class="home-card-note" data-i18n="home.browseNote">点击直接进入带筛选条件的对照表。</p>
       </article>
     </section>
 
     <section class="home-card home-preview">
       <div class="home-card-head">
-        <h2>数据预览</h2>
-        <a href="/query">查看全部 {{.Total}} 条 →</a>
+        <h2 data-i18n="home.preview">数据预览</h2>
+        <a href="/query" data-i18n="home.viewAll" data-i18n-total="{{.Total}}">查看全部 {{.Total}} 条 →</a>
       </div>
       <div class="home-table-wrap">
         <table class="home-table">
           <thead>
-            <tr><th>ID</th><th>纤维成分</th><th>检测方法</th><th>标准号</th></tr>
+            <tr><th>ID</th><th data-i18n="home.tableFiber">纤维成分</th><th data-i18n="home.tableMethod">检测方法</th><th data-i18n="home.tableStd">标准号</th></tr>
           </thead>
           <tbody>
             {{range .Samples}}
@@ -77,10 +77,11 @@
     </section>
 
     <footer class="home-foot">
-      <p>数据来自本地 <code>data.csv</code>，仅 {{.Total}} 条示例，用于验证数据模型与交互，<b>不可作为检测或合规依据</b>；引用标准请以标准原文为准。</p>
-      <p>Go 标准库构建 · 零第三方依赖 · 默认监听 :8080{{if .AIReady}} · AI 网关已配置{{else}} · AI 网关未配置（问答面板会提示设置方法）{{end}}</p>
+      <p><span data-i18n="home.footerData1">数据来自本地</span> <code>data.csv</code><span data-i18n="home.footerData2" data-i18n-total="{{.Total}}">，仅 {{.Total}} 条示例，用于验证数据模型与交互，</span><b data-i18n="home.footerDisclaimer">不可作为检测或合规依据</b><span data-i18n="home.footerData3">；引用标准请以标准原文为准。</span></p>
+      <p><span data-i18n="home.build">Go 标准库构建 · 零第三方依赖 · 默认监听 :8080</span>{{if .AIReady}}<span data-i18n="home.aiReady"> · AI 网关已配置</span>{{else}}<span data-i18n="home.aiMissing"> · AI 网关未配置（问答面板会提示设置方法）</span>{{end}}</p>
     </footer>
   </main>
 </div>
+<script src="/static/i18n.js" defer></script>
 </body>
 </html>
