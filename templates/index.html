@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="zh-CN" class="no-js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>纤维成分与检测标准</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<a class="skip" href="#tbl">跳到表格</a>
+
+<div class="shell" id="shell">
+
+  <aside class="sidebar" id="sidebar" aria-label="主导航">
+    <div class="sidebar-brand">
+      <span class="brand-mark" aria-hidden="true">纤</span>
+      <div class="brand-text">
+        <p class="brand-name">FIBERDB</p>
+        <p class="brand-sub">纤维成分与检测标准</p>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav" aria-label="功能导航">
+      <p class="nav-section">工作区</p>
+
+      <a class="nav-link is-active" href="/" data-nav="table" aria-current="page">
+        <svg class="nav-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="3.5" width="15" height="13" rx="1.5"/><path d="M2.5 8h15M8 8v8.5M13 8v8.5"/></svg>
+        <span class="nav-label">对照表</span>
+      </a>
+
+      <a class="nav-link" href="/#filters" data-nav="filter">
+        <svg class="nav-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5.5h14M5.5 10h9M8 14.5h4"/></svg>
+        <span class="nav-label">条件筛选</span>
+        <span class="nav-key" aria-hidden="true">/</span>
+      </a>
+
+      <details class="nav-group" id="nav-group-std">
+        <summary class="nav-link" data-nav="group-std">
+          <svg class="nav-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 3h8l3 3v11h-11z"/><path d="M12.5 3v4h3M7.5 10h5M7.5 13h4"/></svg>
+          <span class="nav-label">标准族</span>
+          <svg class="nav-caret" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8l4 4 4-4"/></svg>
+        </summary>
+        <div class="nav-sub">
+          {{range .StdFamilies}}<a class="nav-subitem" href="/?std={{.Name}}" data-nav="std" data-std="{{.Name}}"><span class="nav-subname">{{.Name}}</span><span class="nav-count">{{.Count}}</span></a>{{end}}
+        </div>
+      </details>
+
+      <a class="nav-link" href="/#ai" data-nav="ai">
+        <svg class="nav-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4.5h14v9H8l-4 3v-3H3z"/><path d="M6.5 8.5h7M6.5 11.5h4"/></svg>
+        <span class="nav-label">AI 问答</span>
+        <span class="nav-state{{if .AIReady}} on{{end}}">{{if .AIReady}}已启用{{else}}未启用{{end}}</span>
+      </a>
+
+      <p class="nav-section">帮助</p>
+
+      <details class="nav-group" id="nav-group-about">
+        <summary class="nav-link" data-nav="group-about">
+          <svg class="nav-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M10 9v5M10 6.3v.6"/></svg>
+          <span class="nav-label">使用说明</span>
+          <svg class="nav-caret" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8l4 4 4-4"/></svg>
+        </summary>
+        <div class="nav-about" id="sidebar-about">
+          <p>按 <kbd>/</kbd> 或 <kbd>Ctrl</kbd>+<kbd>K</kbd> 聚焦关键词；点击表格里的成分或标准号可快捷筛选。</p>
+          <p>数据来自 <code>data.csv</code>，仅 {{.Total}} 条示例，不可作为检测或合规依据。</p>
+        </div>
+      </details>
+    </nav>
+
+    <div class="sidebar-foot">
+      <p class="side-stat"><span class="side-stat-label">命中</span><b id="nav-hit">{{.Hit}}</b><span class="side-stat-total">/ 共 {{.Total}} 条</span></p>
+      <p class="side-note">本地 CSV 数据 · Go 标准库零依赖</p>
+    </div>
+  </aside>
+
+  <main class="main">
+
+    <header class="masthead">
+      <div class="masthead-text">
+        <h1>纤维成分与检测标准</h1>
+        <p class="masthead-sub">成分 · 检测方法 · 标准号 对照表</p>
+      </div>
+      <p class="count" id="count" aria-live="polite">命中 <b>{{.Hit}}</b> / 共 {{.Total}} 条</p>
+    </header>
+
+    <form class="toolbar" id="filters" method="get" action="/" role="search">
+      <label class="ctl">
+        <span class="ctl-label">纤维成分</span>
+        <select name="fiber" id="f-fiber">
+          <option value="">全部</option>
+          {{range .FiberOpts}}<option value="{{.Name}}"{{if eq .Name $.Q.Fiber}} selected{{end}}>{{.Name}}（{{.Count}}）</option>{{end}}
+        </select>
+      </label>
+      <label class="ctl">
+        <span class="ctl-label">检测方法</span>
+        <select name="method" id="f-method">
+          <option value="">全部</option>
+          {{range .MethodOpts}}<option value="{{.Name}}"{{if eq .Name $.Q.Method}} selected{{end}}>{{.Name}}（{{.Count}}）</option>{{end}}
+        </select>
+      </label>
+      <label class="ctl">
+        <span class="ctl-label">标准号</span>
+        <input type="search" name="std" id="f-std" value="{{.Q.Std}}" placeholder="如 2910" autocomplete="off" spellcheck="false">
+      </label>
+      <label class="ctl ctl-grow">
+        <span class="ctl-label">关键词 <kbd>/</kbd></span>
+        <input type="search" name="q" id="f-q" value="{{.Q.Q}}" placeholder="成分、方法、标准名、备注" autocomplete="off" spellcheck="false">
+      </label>
+      <div class="toolbar-actions">
+        <button type="submit" class="btn btn-primary no-js-only" id="btn-apply">筛选</button>
+        <a class="btn btn-ghost" href="/" id="btn-reset">清除全部</a>
+      </div>
+      <div class="progress js-only" id="progress" aria-hidden="true"></div>
+    </form>
+
+    <nav class="facets" id="facets" aria-label="标准族快捷筛选">
+      <span class="facets-label">标准族</span>
+      {{range .StdFamilies}}<a class="chip facet" href="/?std={{.Name}}" data-std="{{.Name}}">{{.Name}}<span class="chip-n">{{.Count}}</span></a>{{end}}
+    </nav>
+
+    <div class="resultbar" id="resultbar">
+      <div class="active" id="active">
+        {{if .Q.Fiber}}<span class="chip chip-active">成分：{{.Q.Fiber}}</span>{{end}}
+        {{if .Q.Method}}<span class="chip chip-active">方法：{{.Q.Method}}</span>{{end}}
+        {{if .Q.Std}}<span class="chip chip-active">标准号含：{{.Q.Std}}</span>{{end}}
+        {{if .Q.Q}}<span class="chip chip-active">关键词：{{.Q.Q}}</span>{{end}}
+      </div>
+      <p class="status" id="status" role="status"></p>
+    </div>
+
+    <noscript>
+      <p class="noscript">未启用 JavaScript：修改条件后点「筛选」提交，页面会整页刷新；排序与详情抽屉不可用。</p>
+    </noscript>
+
+    <section class="results" id="results">
+      <div class="table-scroll" id="table-scroll">
+        <table id="tbl">
+          <thead>
+            <tr>
+              <th class="col-id" data-key="id" aria-sort="{{if eq .Sort "id"}}{{if eq .Dir "desc"}}descending{{else}}ascending{{end}}{{else}}none{{end}}">ID</th>
+              <th class="col-fiber" data-key="fiber" aria-sort="{{if eq .Sort "fiber"}}{{if eq .Dir "desc"}}descending{{else}}ascending{{end}}{{else}}none{{end}}">纤维成分</th>
+              <th class="col-method" data-key="method" aria-sort="{{if eq .Sort "method"}}{{if eq .Dir "desc"}}descending{{else}}ascending{{end}}{{else}}none{{end}}">检测方法</th>
+              <th class="col-std" data-key="std" aria-sort="{{if eq .Sort "std"}}{{if eq .Dir "desc"}}descending{{else}}ascending{{end}}{{else}}none{{end}}">标准号</th>
+              <th class="col-name" data-key="stdname" aria-sort="{{if eq .Sort "stdname"}}{{if eq .Dir "desc"}}descending{{else}}ascending{{end}}{{else}}none{{end}}">标准名称</th>
+              <th class="col-note" data-key="note" aria-sort="{{if eq .Sort "note"}}{{if eq .Dir "desc"}}descending{{else}}ascending{{end}}{{else}}none{{end}}">备注</th>
+              <th class="col-act"><span class="sr-only">操作</span></th>
+            </tr>
+          </thead>
+          <tbody id="tbody">
+            {{range .Rows}}
+            <tr data-id="{{.ID}}" tabindex="0">
+              <td class="col-id" data-label="ID"><span class="id">{{.ID}}</span></td>
+              <td class="col-fiber" data-label="纤维成分">
+                <div class="comp">
+                  <div class="comp-bar" aria-hidden="true">{{range .FiberParts}}<i style="flex:{{if .HasPct}}{{.Pct}}{{else}}1{{end}}"></i>{{end}}</div>
+                  <ul class="comp-list">
+                    {{range .FiberParts}}<li><button type="button" class="comp-item" data-fiber="{{.Name}}" title="只看含{{.Name}}的记录">{{.Name}}{{if .HasPct}}<b>{{.Pct}}</b>{{end}}</button></li>{{end}}
+                  </ul>
+                </div>
+              </td>
+              <td class="col-method" data-label="检测方法">{{.Method}}</td>
+              <td class="col-std" data-label="标准号">
+                <ul class="stds">
+                  {{range .Stds}}
+                  <li><button type="button" class="std" data-copy="{{.Raw}}" title="点击复制">{{if .Org}}<span class="std-org">{{.Org}}</span> <span class="std-series">{{.Series}}</span>{{if .Part}}.<span class="std-part">{{.Part}}</span>{{end}}{{if .Year}}-<span class="std-year">{{.Year}}</span>{{end}}{{else}}{{.Raw}}{{end}}</button></li>
+                  {{end}}
+                </ul>
+              </td>
+              <td class="col-name" data-label="标准名称">{{.StdName}}</td>
+              <td class="col-note" data-label="备注">{{.Note}}</td>
+              <td class="col-act" data-label="操作"><button type="button" class="row-open" data-open="{{.ID}}" aria-label="查看 {{.ID}} 详情">详情</button></td>
+            </tr>
+            {{end}}
+          </tbody>
+        </table>
+      </div>
+
+      <div class="empty" id="empty" {{if .Rows}}hidden{{end}}>
+        <p class="empty-title">没有匹配的记录</p>
+        <p class="empty-sub" id="empty-sub">当前条件没有交集。</p>
+        <a class="btn btn-ghost" href="/" id="empty-reset">清除全部条件</a>
+      </div>
+    </section>
+  </main>
+
+  <aside class="ai" id="ai" aria-label="AI 问答">
+    <header class="ai-head">
+      <div class="ai-head-text">
+        <h2>AI 问答</h2>
+        <p class="ai-scope" id="ai-scope">依据全部 {{.Total}} 条记录</p>
+      </div>
+      <div class="ai-head-actions">
+        <button type="button" class="btn btn-quiet" id="ai-clear" title="清空对话">清空</button>
+        <button type="button" class="btn btn-quiet" id="ai-collapse" aria-expanded="true" title="收起面板">收起</button>
+      </div>
+    </header>
+
+    <div class="ai-log" id="ai-log" role="log" aria-live="polite"></div>
+
+    <div class="ai-suggest" id="ai-suggest">
+      <p class="ai-suggest-label">试试这些</p>
+      <button type="button" class="chip suggest" data-q="涤纶和棉的混纺用什么方法测？依据哪条标准？">涤棉混纺怎么测</button>
+      <button type="button" class="chip suggest" data-q="哪些记录属于 GB/T 2910 系列？分别用什么方法？">GB/T 2910 系列有哪些</button>
+      <button type="button" class="chip suggest" data-q="丝毛混纺的 d 值是多少？有什么注意事项？">丝毛混纺的 d 值</button>
+    </div>
+
+    <form class="ai-composer" id="ai-form">
+      <textarea id="ai-input" rows="1" placeholder="就对照表提问…（Enter 发送）" title="Enter 发送，Shift+Enter 换行"></textarea>
+      <button type="submit" class="btn btn-primary" id="ai-send">发送</button>
+    </form>
+    <p class="ai-note" id="ai-note">{{if .AIReady}}回答由模型生成，请以标准原文为准。{{else}}未配置模型：设置 AI_BASE_URL / AI_API_KEY / AI_MODEL 后重启服务。{{end}}</p>
+  </aside>
+
+  <button type="button" class="ai-rail" id="ai-rail" aria-expanded="false" title="展开 AI 问答">AI 问答</button>
+</div>
+
+<div class="drawer-backdrop" id="drawer-backdrop" hidden></div>
+<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-title" hidden>
+  <header class="drawer-head">
+    <h2 id="drawer-title">记录详情</h2>
+    <button type="button" class="btn btn-quiet" id="drawer-close">关闭 <kbd>Esc</kbd></button>
+  </header>
+  <div class="drawer-body" id="drawer-body"></div>
+</aside>
+
+<div class="toasts" id="toasts" aria-live="polite"></div>
+
+<script src="/static/app.js" defer></script>
+</body>
+</html>
