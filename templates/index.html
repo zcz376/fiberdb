@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light dark">
-<title>纤维成分与检测标准</title>
+<title>对照表 · 纤维成分与检测标准</title>
 <link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
@@ -12,66 +12,7 @@
 
 <div class="shell" id="shell">
 
-  <aside class="sidebar" id="sidebar" aria-label="主导航">
-    <div class="sidebar-brand">
-      <span class="brand-mark" aria-hidden="true">纤</span>
-      <div class="brand-text">
-        <p class="brand-name">FIBERDB</p>
-        <p class="brand-sub">纤维成分与检测标准</p>
-      </div>
-    </div>
-
-    <nav class="sidebar-nav" aria-label="功能导航">
-      <p class="nav-section">工作区</p>
-
-      <a class="nav-link is-active" href="/" data-nav="table" aria-current="page">
-        <svg class="nav-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="3.5" width="15" height="13" rx="1.5"/><path d="M2.5 8h15M8 8v8.5M13 8v8.5"/></svg>
-        <span class="nav-label">对照表</span>
-      </a>
-
-      <a class="nav-link" href="/#filters" data-nav="filter">
-        <svg class="nav-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5.5h14M5.5 10h9M8 14.5h4"/></svg>
-        <span class="nav-label">条件筛选</span>
-        <span class="nav-key" aria-hidden="true">/</span>
-      </a>
-
-      <details class="nav-group" id="nav-group-std">
-        <summary class="nav-link" data-nav="group-std">
-          <svg class="nav-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 3h8l3 3v11h-11z"/><path d="M12.5 3v4h3M7.5 10h5M7.5 13h4"/></svg>
-          <span class="nav-label">标准族</span>
-          <svg class="nav-caret" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8l4 4 4-4"/></svg>
-        </summary>
-        <div class="nav-sub">
-          {{range .StdFamilies}}<a class="nav-subitem" href="/?std={{.Name}}" data-nav="std" data-std="{{.Name}}"><span class="nav-subname">{{.Name}}</span><span class="nav-count">{{.Count}}</span></a>{{end}}
-        </div>
-      </details>
-
-      <a class="nav-link" href="/#ai" data-nav="ai">
-        <svg class="nav-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4.5h14v9H8l-4 3v-3H3z"/><path d="M6.5 8.5h7M6.5 11.5h4"/></svg>
-        <span class="nav-label">AI 问答</span>
-        <span class="nav-state{{if .AIReady}} on{{end}}">{{if .AIReady}}已启用{{else}}未启用{{end}}</span>
-      </a>
-
-      <p class="nav-section">帮助</p>
-
-      <details class="nav-group" id="nav-group-about">
-        <summary class="nav-link" data-nav="group-about">
-          <svg class="nav-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M10 9v5M10 6.3v.6"/></svg>
-          <span class="nav-label">使用说明</span>
-          <svg class="nav-caret" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8l4 4 4-4"/></svg>
-        </summary>
-        <div class="nav-about" id="sidebar-about">
-          <p>按 <kbd>/</kbd> 或 <kbd>Ctrl</kbd>+<kbd>K</kbd> 聚焦关键词；点击表格里的成分或标准号可快捷筛选。</p>
-          <p>数据来自 <code>data.csv</code>，仅 {{.Total}} 条示例，不可作为检测或合规依据。</p>
-        </div>
-      </details>
-    </nav>
-
-    <div class="sidebar-foot">
-      <p class="side-stat"><span class="side-stat-label">命中</span><b id="nav-hit">{{.Hit}}</b><span class="side-stat-total">/ 共 {{.Total}} 条</span></p>
-      <p class="side-note">本地 CSV 数据 · Go 标准库零依赖</p>
-    </div>
-  </aside>
+  {{template "sidebar" .}}
 
   <main class="main">
 
@@ -83,7 +24,7 @@
       <p class="count" id="count" aria-live="polite">命中 <b>{{.Hit}}</b> / 共 {{.Total}} 条</p>
     </header>
 
-    <form class="toolbar" id="filters" method="get" action="/" role="search">
+    <form class="toolbar" id="filters" method="get" action="/query" role="search">
       <label class="ctl">
         <span class="ctl-label">纤维成分</span>
         <select name="fiber" id="f-fiber">
@@ -108,14 +49,14 @@
       </label>
       <div class="toolbar-actions">
         <button type="submit" class="btn btn-primary no-js-only" id="btn-apply">筛选</button>
-        <a class="btn btn-ghost" href="/" id="btn-reset">清除全部</a>
+        <a class="btn btn-ghost" href="/query" id="btn-reset">清除全部</a>
       </div>
       <div class="progress js-only" id="progress" aria-hidden="true"></div>
     </form>
 
     <nav class="facets" id="facets" aria-label="标准族快捷筛选">
       <span class="facets-label">标准族</span>
-      {{range .StdFamilies}}<a class="chip facet" href="/?std={{.Name}}" data-std="{{.Name}}">{{.Name}}<span class="chip-n">{{.Count}}</span></a>{{end}}
+      {{range .StdFamilies}}<a class="chip facet" href="/query?std={{.Name}}" data-std="{{.Name}}">{{.Name}}<span class="chip-n">{{.Count}}</span></a>{{end}}
     </nav>
 
     <div class="resultbar" id="resultbar">
@@ -178,7 +119,7 @@
       <div class="empty" id="empty" {{if .Rows}}hidden{{end}}>
         <p class="empty-title">没有匹配的记录</p>
         <p class="empty-sub" id="empty-sub">当前条件没有交集。</p>
-        <a class="btn btn-ghost" href="/" id="empty-reset">清除全部条件</a>
+        <a class="btn btn-ghost" href="/query" id="empty-reset">清除全部条件</a>
       </div>
     </section>
   </main>

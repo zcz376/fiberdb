@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>主界面 · 纤维成分与检测标准</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<a class="skip" href="#home-main">跳到主内容</a>
+
+<div class="shell home-shell" id="shell">
+
+  {{template "sidebar" .}}
+
+  <main class="main home-main" id="home-main">
+    <header class="home-hero">
+      <p class="home-eyebrow">FIBERDB · 本地数据工作台</p>
+      <h1>纤维成分与检测标准</h1>
+      <p class="home-lead">一张表对照纤维成分、检测方法与标准号；支持条件筛选、按标准族浏览，并可就当前数据向 AI 提问。数据全部来自本地 CSV，不依赖外部服务。</p>
+      <div class="home-cta">
+        <a class="btn btn-primary btn-lg" href="/query">打开对照表 →</a>
+        <a class="btn btn-ghost btn-lg" href="/query#ai">问问 AI</a>
+      </div>
+    </header>
+
+    <section class="home-stats" aria-label="数据概览">
+      <div class="stat-card"><p class="stat-label">记录总数</p><p class="stat-value">{{.Total}}</p><p class="stat-sub">条示例数据</p></div>
+      <div class="stat-card"><p class="stat-label">纤维成分</p><p class="stat-value">{{.FiberCount}}</p><p class="stat-sub">种原子成分</p></div>
+      <div class="stat-card"><p class="stat-label">检测方法</p><p class="stat-value">{{.MethodCount}}</p><p class="stat-sub">类方法原文</p></div>
+      <div class="stat-card"><p class="stat-label">标准族</p><p class="stat-value">{{.StdFamilyCount}}</p><p class="stat-sub">个标准系列</p></div>
+    </section>
+
+    <section class="home-grid">
+      <article class="home-card">
+        <h2>从这里开始</h2>
+        <ul class="home-links">
+          <li><a href="/query"><span>① 浏览完整对照表</span><span>筛选 · 排序 · 详情</span></a></li>
+          <li><a href="/query#filters"><span>② 按条件筛选</span><span>成分 / 方法 / 标准号 / 关键词</span></a></li>
+          <li><a href="/query#ai"><span>③ AI 问答</span><span>基于当前数据提问</span></a></li>
+        </ul>
+        <p class="home-card-note">左侧导航可随时返回主界面或切换功能。</p>
+      </article>
+
+      <article class="home-card">
+        <h2>按标准族浏览</h2>
+        <div class="home-families">
+          {{range .StdFamilies}}<a class="home-family" href="/query?std={{.Name}}"><b>{{.Name}}</b><span>{{.Count}} 条记录</span></a>{{end}}
+        </div>
+        <p class="home-card-note">点击直接进入带筛选条件的对照表。</p>
+      </article>
+    </section>
+
+    <section class="home-card home-preview">
+      <div class="home-card-head">
+        <h2>数据预览</h2>
+        <a href="/query">查看全部 {{.Total}} 条 →</a>
+      </div>
+      <div class="home-table-wrap">
+        <table class="home-table">
+          <thead>
+            <tr><th>ID</th><th>纤维成分</th><th>检测方法</th><th>标准号</th></tr>
+          </thead>
+          <tbody>
+            {{range .Samples}}
+            <tr>
+              <td class="ht-id">{{.ID}}</td>
+              <td>{{.Fiber}}</td>
+              <td>{{.Method}}</td>
+              <td class="ht-std">{{.Std}}</td>
+            </tr>
+            {{end}}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <footer class="home-foot">
+      <p>数据来自本地 <code>data.csv</code>，仅 {{.Total}} 条示例，用于验证数据模型与交互，<b>不可作为检测或合规依据</b>；引用标准请以标准原文为准。</p>
+      <p>Go 标准库构建 · 零第三方依赖 · 默认监听 :8080{{if .AIReady}} · AI 网关已配置{{else}} · AI 网关未配置（问答面板会提示设置方法）{{end}}</p>
+    </footer>
+  </main>
+</div>
+</body>
+</html>

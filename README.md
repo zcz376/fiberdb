@@ -12,6 +12,8 @@ go run .                    # 或 go build -o fiberdb .
 
 默认监听 `:8080`，数据从**当前工作目录下的 `data.csv`** 读取。
 
+打开 `http://localhost:8080/` 进入**主界面**（数据概览与快捷入口）；点「打开对照表」或直接访问 `/query` 使用查询表。
+
 ## 数据格式
 
 `data.csv`（UTF-8，6 列）：
@@ -34,7 +36,8 @@ id,纤维成分,检测方法,标准号,标准名称,备注
 
 ## 接口
 
-- `GET /` —— 服务端渲染的查询页，筛选条件走 URL query（`?q=&fiber=&method=&std=&sort=&dir=`）
+- `GET /` —— 主界面：数据概览、快捷入口与示例预览（打开软件后直接显示）
+- `GET /query` —— 服务端渲染的查询页，筛选条件走 URL query（`?q=&fiber=&method=&std=&sort=&dir=`）
 - `GET /api/rows` —— 同条件返回 JSON 行数据
 - `POST /api/ask` —— 以 SSE 流式返回模型回答
 
@@ -43,7 +46,7 @@ id,纤维成分,检测方法,标准号,标准名称,备注
 ```
 main.go            路由、筛选、排序、模板装配
 ai.go              OpenAI 兼容网关客户端（SSE 流式）
-templates/         页面模板
+templates/         页面模板（home.html 主界面 / index.html 查询页 / sidebar.html 共用导航）
 static/            CSS / 原生 JS
 data.csv           示例数据（5 组）
 PLAN.md            设计决策与验证清单

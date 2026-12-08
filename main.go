@@ -435,6 +435,7 @@ type payload struct {
 	MethodOpts  []Option  `json:"methodOpts"`
 	StdFamilies []Option  `json:"stdFamilies"`
 	AIReady     bool      `json:"aiReady"`
+	Page        string    `json:"-"`
 }
 
 type app struct {
@@ -460,12 +461,53 @@ func (a *app) build(r *http.Request) payload {
 		MethodOpts:  methodOptions(a.rows),
 		StdFamilies: stdFamilies(a.rows),
 		AIReady:     a.cfg.ready(),
+		Page:        "query",
+	}
+}
+
+// homeData 是主界面（/）的数据：概览统计 + 若干示例记录。
+// Page / Total / Hit / StdFamilies / AIReady 供共用侧栏模板使用。
+type homeData struct {
+	Page           string
+	Total          int
+	Hit            int
+	FiberCount     int
+	MethodCount    int
+	StdFamilyCount int
+	StdFamilies    []Option
+	AIReady        bool
+	Samples        []Row
+}
+
+func (a *app) homeView() homeData {
+	fams := stdFamilies(a.rows)
+	samples := a.rows
+	if len(samples) > 4 {
+		samples = samples[:4]
+	}
+	return homeData{
+		Page: "home", Total: len(a.rows), Hit: len(a.rows),
+		FiberCount: len(fiberOptions(a.rows)), MethodCount: len(methodOptions(a.rows)),
+		StdFamilyCount: len(fams), StdFamilies: fams, AIReady: a.cfg.ready(),
+		Samples: samples,
+	}
+}
+
+// handleHome 是打开软件后直接显示的主界面。
+func (a *app) handleHome(w http.ResponseWriter, r *http.Request) {
+	if r.URL.Path != "/" {
+		http.NotFound(w, r)
+		return
+	}
+	w.Header().Set("Content-Type", "text/html; charset=utf-8")
+	if err := a.tmpl.ExecuteTemplate(w, "home.html", a.homeView()); err != nil {
+		log.Printf("渲染主界面失败: %v", err)
 	}
 }
 
 func (a *app) handleIndex(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
-	if err := a.tmpl.Execute(w, a.build(r)); err != nil {
+	if err := a.tmpl.ExecuteTemplate(w, "index.html", a.build(r)); err != nil {
 		log.Printf("渲染失败: %v", err)
 	}
 }
@@ -518,7 +560,7 @@ func main() {
 	}
 	log.Printf("已加载 %s，共 %d 条", path, len(rows))
 
-	tmpl, err := template.ParseFS(assets, "templates/index.html")
+	tmpl, err := template.ParseFS(assets, "templates/*.html")
 	if err != nil {
 		log.Fatalf("解析模板失败: %v", err)
 	}
@@ -533,7 +575,9 @@ func main() {
 	mux.Handle("/static/", http.StripPrefix("/static/", http.FileServer(http.FS(staticFS))))
 	mux.HandleFunc("/api/rows", a.handleRows)
 	mux.HandleFunc("/api/ask", handleAsk(a.cfg, rows))
-	mux.HandleFunc("/", a.handleIndex)
+	mux.HandleFunc("/query", a.handleIndex)
+	mux.HandleFunc("/query/", a.handleIndex)
+	mux.HandleFunc("/", a.handleHome)
 
 	if a.cfg.ready() {
 		log.Printf("AI: %s @ %s（key %s）", a.cfg.Model, a.cfg.Base, maskKey(a.cfg.Key))

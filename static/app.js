@@ -264,7 +264,7 @@
     facetsEl.appendChild(el('span', 'facets-label', '标准族'));
     (families || []).forEach(function (f) {
       var a = el('a', 'chip facet');
-      a.href = '/?std=' + encodeURIComponent(f.name);
+      a.href = '/query?std=' + encodeURIComponent(f.name);
       a.setAttribute('data-std', f.name);
       a.appendChild(doc.createTextNode(f.name));
       a.appendChild(el('span', 'chip-n', String(f.count)));
@@ -1096,10 +1096,27 @@
   if (window.ResizeObserver) new ResizeObserver(syncToolbarHeight).observe(form);
 
 
+  var entryHash = location.hash; // 先存下来：refresh() 的 replaceState 会丢掉 hash
+
   readURL();
   writeForm();
   load();
   renderChat();
   try { setCollapsed(localStorage.getItem(COLLAPSE_KEY) === '1'); } catch (e) { setCollapsed(false); }
   refresh(); // 首屏已由服务端渲染；这里用同一份数据重绘成带高亮的结构
+
+  // 从主界面带锚点进入：#filters 聚焦搜索，#ai 展开问答面板
+  function applyEntryHash(hash) {
+    if (hash === '#filters') {
+      scrollToEl('filters');
+      if (fQ.focus) fQ.focus({ preventScroll: true });
+      fQ.select();
+      setNavActive(sidebar.querySelector('[data-nav="filter"]'));
+    } else if (hash === '#ai') {
+      if (shell.classList.contains('ai-collapsed')) setCollapsed(false);
+      if (aiInput.focus) aiInput.focus();
+      setNavActive(sidebar.querySelector('[data-nav="ai"]'));
+    }
+  }
+  applyEntryHash(entryHash);
 })();
